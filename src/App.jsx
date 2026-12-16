@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useStore } from './store/StoreContext.jsx'
+import { BrandMark } from './components/ui.jsx'
 import Login, { HOME } from './pages/Login.jsx'
 import Today from './pages/student/Today.jsx'
 import { StudentAnnouncements, StudentDeadlines, StudentNotifications, StudentTimetable } from './pages/student/StudentPages.jsx'
@@ -15,8 +16,20 @@ function RequireRole({ role, children }) {
   return children
 }
 
+function Loading() {
+  return (
+    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }} role="status" aria-live="polite">
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+        <BrandMark size={44} />
+        <span className="footnote subtle">Loading One Board…</span>
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
-  const { currentUser } = useStore()
+  const { currentUser, ready } = useStore()
+  if (!ready) return <Loading />
   const home = currentUser ? HOME[currentUser.Role] : '/login'
   const S = (el) => <RequireRole role="Student">{el}</RequireRole>
   const L = (el) => <RequireRole role="Lecturer">{el}</RequireRole>

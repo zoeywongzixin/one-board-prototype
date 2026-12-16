@@ -1,22 +1,22 @@
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout.jsx'
 import { Archive, DeadlineRow, MonthCalendar, WeekView } from '../../components/shared.jsx'
-import { EmptyState, useLookup } from '../../components/ui.jsx'
+import { Card, EmptyState, useLookup } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
 import { daysUntil, fmtDateTime, timeAgo } from '../../lib/dates.js'
 import { occIdsForUser } from '../../lib/schedule.js'
 
-/** 4.1 Display timetable with class mode and venue */
+/** FDD 4.1 Display timetable with class mode and venue */
 export function StudentTimetable() {
   const { currentUser } = useStore()
   return (
-    <Layout title="My timetable">
-      <WeekView user={currentUser} title="This week" />
+    <Layout title="Timetable">
+      <WeekView user={currentUser} />
     </Layout>
   )
 }
 
-/** 5.3 View deadline calendar */
+/** FDD 5.3 View deadline calendar */
 export function StudentDeadlines() {
   const { state, currentUser, today } = useStore()
   const myOccs = occIdsForUser(state, currentUser)
@@ -26,26 +26,17 @@ export function StudentDeadlines() {
   const past = mine.filter((d) => daysUntil(due(d), today) < 0).sort((a, b) => due(b).localeCompare(due(a)))
 
   return (
-    <Layout title="Deadline calendar">
+    <Layout title="Deadlines">
       <MonthCalendar deadlines={mine} />
-      <section className="card">
-        <div className="card-head">
-          <h2>Upcoming ({upcoming.length})</h2>
-          <span className="muted" style={{ fontSize: 13 }}>Extended deadlines update here automatically</span>
-        </div>
+      <Card title={`Upcoming · ${upcoming.length}`} action={<span className="footnote subtle">Extensions update here by themselves</span>}>
         {upcoming.length ? upcoming.map((d) => <DeadlineRow key={d.Deadline_ID} d={d} />) : <EmptyState>Nothing due.</EmptyState>}
-      </section>
-      {past.length ? (
-        <section className="card">
-          <div className="card-head"><h2>Past</h2></div>
-          {past.map((d) => <DeadlineRow key={d.Deadline_ID} d={d} />)}
-        </section>
-      ) : null}
+      </Card>
+      {past.length ? <Card title="Past">{past.map((d) => <DeadlineRow key={d.Deadline_ID} d={d} />)}</Card> : null}
     </Layout>
   )
 }
 
-/** 7.2 Search and filter announcements */
+/** FDD 7.2 Search and filter announcements */
 export function StudentAnnouncements() {
   const { currentUser } = useStore()
   return (
@@ -55,7 +46,7 @@ export function StudentAnnouncements() {
   )
 }
 
-/** 6.2 Targeted alerts received by this student */
+/** FDD 6.2 Targeted alerts received by this student */
 export function StudentNotifications() {
   const { state, currentUser, markRead, markAllRead } = useStore()
   const { occLabel } = useLookup()
@@ -64,29 +55,24 @@ export function StudentNotifications() {
 
   return (
     <Layout title="Alerts" actions={unread ? <button className="btn secondary" onClick={markAllRead}>Mark all as read</button> : null}>
-      <p className="muted" style={{ maxWidth: 680 }}>
-        You only get an alert when a class or deadline <strong>in your own OCC</strong> changes. General notices stay in the announcement feed so your alerts are not cluttered.
+      <p className="muted" style={{ maxWidth: 640 }}>
+        You get an alert only when a class or deadline in <strong>your own OCC</strong> changes. General notices stay in Announcements, so alerts stay short.
       </p>
-      <section className="card">
-        <div className="card-head">
-          <h2>{unread} unread</h2>
-        </div>
+      <Card title={unread ? `${unread} unread` : 'All caught up'}>
         {mine.length ? (
           mine.map((n) => {
             const ann = state.announcements.find((a) => a.Announcement_ID === n.Announcement_ID)
             return (
               <div key={n.Notification_ID} className={`notif ${n.Is_Read ? 'read' : 'unread'}`}>
-                <span className="pip" aria-hidden="true" />
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <span className="pip" aria-label={n.Is_Read ? 'Read' : 'Unread'} />
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                   <span className="msg">{n.Message}</span>
-                  {ann ? <span className="muted" style={{ fontSize: 14 }}>{ann.Title}</span> : null}
-                  <span className="mono muted" style={{ fontSize: 12 }} title={fmtDateTime(n.Sent_At)}>
-                    {ann ? occLabel(ann.OCC_ID) + ' · ' : ''}{timeAgo(n.Sent_At)}
-                  </span>
+                  {ann ? <span className="footnote muted">{ann.Title}</span> : null}
+                  <span className="footnote subtle" title={fmtDateTime(n.Sent_At)}>{ann ? `${occLabel(ann.OCC_ID)} · ` : ''}{timeAgo(n.Sent_At)}</span>
                 </div>
-                <div className="row" style={{ gap: 8 }}>
-                  <Link className="btn secondary small" to="/student/timetable" onClick={() => markRead(n.Notification_ID)}>View timetable</Link>
-                  {!n.Is_Read ? <button className="btn small" onClick={() => markRead(n.Notification_ID)}>Mark read</button> : <span className="tag plain">Read</span>}
+                <div className="row" style={{ gap: 6 }}>
+                  <Link className="btn secondary small" to="/student/timetable" onClick={() => markRead(n.Notification_ID)}>Timetable</Link>
+                  {!n.Is_Read ? <button className="btn plain small" onClick={() => markRead(n.Notification_ID)}>Mark as read</button> : null}
                 </div>
               </div>
             )
@@ -94,7 +80,7 @@ export function StudentNotifications() {
         ) : (
           <EmptyState>No alerts yet.</EmptyState>
         )}
-      </section>
+      </Card>
     </Layout>
   )
 }

@@ -5,8 +5,8 @@
 //
 // Dates are built relative to "today", so the demo always looks current.
 
-import { addDays, toISODate } from '../lib/dates.js'
-import { affectedStudents, nextSessionDate } from '../lib/schedule.js'
+import { addDays, startOfWeek, toISODate } from '../lib/dates.js'
+import { affectedStudents, nextSessionDate, sessionDateInWeek } from '../lib/schedule.js'
 
 export const DEMO_PASSWORD = 'demo123'
 
@@ -66,6 +66,8 @@ export function buildSeed(today) {
 
   const occ = (id) => occs.find((o) => o.OCC_ID === id)
   const next = (id) => nextSessionDate(occ(id), today)
+  // Changes in the current week, so the demo timetable always shows some.
+  const thisWeek = (id) => sessionDateInWeek(occ(id), startOfWeek(today))
 
   const announcements = [
     { Announcement_ID: 1, Author_ID: 2, OCC_ID: 1, Title: 'Class moves online because of the haze', Content: 'Due to the haze (API above 150 this morning), our next class will be held online on Microsoft Teams. Same time. The link is in the Teams channel. Please join 5 minutes early.', Category: 'Course', Created_At: at(-1, 21, 5), Updated_At: null },
@@ -79,14 +81,16 @@ export function buildSeed(today) {
     { Announcement_ID: 9, Author_ID: 3, OCC_ID: 2, Title: 'Next class moved to 4 pm', Content: 'Our next WIA2006 OCC 2 class is moved to 16:00 because of a faculty meeting. Same room.', Category: 'Course', Created_At: at(-1, 9, 30), Updated_At: null },
     { Announcement_ID: 10, Author_ID: 2, OCC_ID: 3, Title: 'Mid-term test venue: DTC', Content: 'The WIA2001 mid-term test will be held in Dewan Tunku Canselor (DTC). Arrive 20 minutes early with your matric card. Scope: ER modelling, normalisation and SQL.', Category: 'Course', Created_At: at(-27, 14, 0), Updated_At: null },
     { Announcement_ID: 11, Author_ID: 4, OCC_ID: 6, Title: 'Group formation for the term project', Content: 'Form groups of 8 to 10 and register your group in the sheet on Spectrum by Friday.', Category: 'Course', Created_At: at(-40, 9, 0), Updated_At: null },
+    { Announcement_ID: 13, Author_ID: 4, OCC_ID: 7, Title: 'Friday class in DK2 this week', Content: 'BK2 is booked for a faculty event, so this week\u2019s Probability and Statistics class moves to DK2. Same time.', Category: 'Course', Created_At: at(-1, 18, 20), Updated_At: null },
     { Announcement_ID: 12, Author_ID: 1, OCC_ID: null, Title: 'Course add/drop period ends this Friday', Content: 'The add/drop period for Semester 1 ends this Friday at 17:00. Changes after that need approval from the academic office.', Category: 'Faculty', Created_At: at(-55, 9, 0), Updated_At: null },
   ]
 
   const timetableChanges = [
-    { Change_ID: 1, Announcement_ID: 1, OCC_ID: 1, Affected_Date: next(1), Change_Type: 'Online', New_Time: null, New_Venue: 'Online (Microsoft Teams)' },
-    { Change_ID: 2, Announcement_ID: 2, OCC_ID: 3, Affected_Date: next(3), Change_Type: 'Room', New_Time: null, New_Venue: 'DK3' },
-    { Change_ID: 3, Announcement_ID: 3, OCC_ID: 4, Affected_Date: next(4), Change_Type: 'Cancel', New_Time: null, New_Venue: null },
-    { Change_ID: 4, Announcement_ID: 9, OCC_ID: 2, Affected_Date: next(2), Change_Type: 'Reschedule', New_Time: '16:00', New_Venue: null },
+    { Change_ID: 1, Announcement_ID: 1, OCC_ID: 1, Affected_Date: thisWeek(1), Change_Type: 'Online', New_Time: null, New_Venue: 'Online (Microsoft Teams)' },
+    { Change_ID: 2, Announcement_ID: 2, OCC_ID: 3, Affected_Date: thisWeek(3), Change_Type: 'Room', New_Time: null, New_Venue: 'DK3' },
+    { Change_ID: 3, Announcement_ID: 3, OCC_ID: 4, Affected_Date: thisWeek(4), Change_Type: 'Cancel', New_Time: null, New_Venue: null },
+    { Change_ID: 5, Announcement_ID: 13, OCC_ID: 7, Affected_Date: next(7), Change_Type: 'Room', New_Time: null, New_Venue: 'DK2' },
+    { Change_ID: 4, Announcement_ID: 9, OCC_ID: 2, Affected_Date: thisWeek(2), Change_Type: 'Reschedule', New_Time: '16:00', New_Venue: null },
   ]
 
   const deadlines = [
@@ -108,6 +112,7 @@ export function buildSeed(today) {
   notify(2, 'WIA2001 OCC 1: next lecture moved to DK3', at(-1, 16, 40))
   notify(3, 'WIA2004 OCC 1: this week’s class is cancelled', at(-2, 10, 15), [10])
   notify(9, 'WIA2006 OCC 2: next class moved to 16:00', at(-1, 9, 30))
+  notify(13, 'WIA2003 OCC 1: Friday class moved to DK2', at(-1, 18, 20))
   notify(4, 'WIX2002: new deadline – Project report draft', at(-3, 11, 0), [10, 12])
   notify(7, 'WIA2006 OCC 1: Weekly Progress 9 deadline extended by 2 days', at(-2, 12, 0), [10])
 
