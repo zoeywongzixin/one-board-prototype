@@ -1,62 +1,19 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout.jsx'
-import { AnnouncementItem, Archive, ChangeDetail, DeadlineRow, SessionRow, WeekView } from '../../components/shared.jsx'
-import { AnimatePresence, Card, EmptyState, Icon, Sheet, courseColor, useLookup } from '../../components/ui.jsx'
+import { AnnouncementItem, Archive, DeadlineRow, WeekView } from '../../components/shared.jsx'
+import { AnimatePresence, Card, EmptyState, Icon, Sheet } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
-import { addDays, daysUntil, toISODate } from '../../lib/dates.js'
-import { affectedStudents, daySessions } from '../../lib/schedule.js'
+import { addDays, toISODate } from '../../lib/dates.js'
+import { affectedStudents } from '../../lib/schedule.js'
 
-/** Lecturer home: the next 7 days of teaching, and one-tap actions per class. */
-export function LecturerOverview() {
-  const { state, currentUser, today } = useStore()
-  const { course } = useLookup()
-  const [open, setOpen] = useState(null)
-  const myOccs = state.occs.filter((o) => o.Lecturer_ID === currentUser.User_ID)
-  const upcoming = [0, 1, 2, 3, 4, 5, 6].flatMap((n) => daySessions(state, currentUser, toISODate(addDays(today, n))))
-  const posts = state.announcements.filter((a) => a.Author_ID === currentUser.User_ID)
-  const activeDeadlines = state.deadlines.filter((d) => myOccs.some((o) => o.OCC_ID === d.OCC_ID) && daysUntil(d.Extended_Due_Date || d.Original_Due_Date, today) >= 0)
+/** Lecturer home: the teaching timetable, with one clear action. */
+export function LecturerHome() {
+  const { currentUser } = useStore()
   const name = currentUser.Full_Name.replace(/^(Assoc\. Prof\. )?Dr\. /, '').split(' ')[0]
-
   return (
-    <Layout title={`Hello, Dr. ${name}`} actions={<Link to="/lecturer/post" className="btn"><Icon name="plus" size={16} />Post an update</Link>}>
-      <div className="stats">
-        <div className="stat">
-          <span className="label">My classes</span>
-          <span className="num">{myOccs.length}</span>
-          <span className="sub">{myOccs.reduce((n, o) => n + affectedStudents(state, o.OCC_ID).length, 0)} students</span>
-        </div>
-        <div className="stat">
-          <span className="label">Posted</span>
-          <span className="num">{posts.length}</span>
-          <span className="sub">each posted once, not four times</span>
-        </div>
-        <div className="stat">
-          <span className="label">Open deadlines</span>
-          <span className="num">{activeDeadlines.length}</span>
-          <span className="sub">on student calendars</span>
-        </div>
-      </div>
-
-      <div className="split">
-        <Card title="Teaching in the next 7 days" action={<Link to="/lecturer/timetable" className="btn secondary small">Week</Link>}>
-          {upcoming.length ? upcoming.map((s) => <SessionRow key={s.key} s={s} onOpen={setOpen} showDate />) : <EmptyState>No classes in the next 7 days.</EmptyState>}
-        </Card>
-        <Card title="Change a class">
-          {myOccs.map((o) => (
-            <div key={o.OCC_ID} className="row-item" style={{ alignItems: 'center' }}>
-              <span style={{ width: 10, height: 10, borderRadius: '50%', background: courseColor(o.Course_Code), flex: 'none' }} aria-hidden="true" />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="headline">{o.Course_Code} {o.OCC_Number}</div>
-                <div className="footnote muted">{course(o.Course_Code)?.Course_Name} · {o.Default_Day.slice(0, 3)} {o.Default_Time} · {o.Default_Venue}</div>
-              </div>
-              <Link className="btn secondary small" to={`/lecturer/post?occ=${o.OCC_ID}&change=1`}>Change</Link>
-            </div>
-          ))}
-          <div className="row-item"><Link className="btn plain" to="/lecturer/post?deadline=1"><Icon name="plus" size={16} />Add a deadline</Link></div>
-        </Card>
-      </div>
-      <AnimatePresence>{open ? <ChangeDetail key="d" session={open} onClose={() => setOpen(null)} /> : null}</AnimatePresence>
+    <Layout title={`Hi, Dr. ${name}`} actions={<Link to="/lecturer/post" className="btn"><Icon name="plus" size={16} />Post an update</Link>}>
+      <WeekView user={currentUser} title="Your teaching week" />
     </Layout>
   )
 }
@@ -230,15 +187,6 @@ function ExtendSheet({ d, onClose, onSave }) {
         <div className="field"><label htmlFor="x-note">Note to students (optional)</label><textarea id="x-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Why it was extended" /></div>
       </div>
     </Sheet>
-  )
-}
-
-export function LecturerTimetable() {
-  const { currentUser } = useStore()
-  return (
-    <Layout title="Teaching timetable">
-      <WeekView user={currentUser} />
-    </Layout>
   )
 }
 

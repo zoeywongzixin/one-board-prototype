@@ -6,27 +6,22 @@ import { Avatar, BrandMark, Icon, Toast } from './ui.jsx'
 // Labels name what is inside each page (specific beats generic).
 export const NAV = {
   Student: [
-    { to: '/student', label: 'Today', icon: 'today', end: true },
-    { to: '/student/timetable', label: 'Timetable', icon: 'timetable' },
+    { to: '/student', label: 'Timetable', icon: 'timetable', end: true },
     { to: '/student/deadlines', label: 'Deadlines', icon: 'deadline' },
     { to: '/student/announcements', label: 'Announcements', short: 'Notices', icon: 'archive' },
     { to: '/student/notifications', label: 'Alerts', icon: 'bell', badge: 'unread' },
   ],
   Lecturer: [
-    { to: '/lecturer', label: 'My classes', short: 'Classes', icon: 'home', end: true },
+    { to: '/lecturer', label: 'Timetable', icon: 'timetable', end: true },
     { to: '/lecturer/post', label: 'Post an update', short: 'Post', icon: 'post' },
-    { to: '/lecturer/posts', label: 'My announcements', short: 'Posted', icon: 'list' },
+    { to: '/lecturer/posts', label: 'My posts', short: 'Posts', icon: 'list' },
     { to: '/lecturer/deadlines', label: 'Deadlines', icon: 'deadline' },
-    { to: '/lecturer/timetable', label: 'Teaching timetable', short: 'Timetable', icon: 'timetable' },
-    { to: '/lecturer/announcements', label: 'Archive', icon: 'archive', desktopOnly: true },
   ],
   Admin: [
-    { to: '/admin', label: 'Overview', icon: 'home', end: true },
-    { to: '/admin/users', label: 'User accounts', short: 'Users', icon: 'users' },
+    { to: '/admin', label: 'User accounts', short: 'Users', icon: 'users', end: true },
     { to: '/admin/courses', label: 'Courses & OCCs', short: 'Courses', icon: 'course' },
     { to: '/admin/enrolments', label: 'Enrolments', icon: 'enrol' },
     { to: '/admin/notice', label: 'Faculty notice', short: 'Notice', icon: 'megaphone' },
-    { to: '/admin/announcements', label: 'Archive', icon: 'archive', desktopOnly: true },
   ],
 }
 

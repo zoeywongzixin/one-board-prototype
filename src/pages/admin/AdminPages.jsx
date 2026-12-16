@@ -1,48 +1,13 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Layout from '../../components/Layout.jsx'
-import { AnnouncementItem, Archive } from '../../components/shared.jsx'
+import { Archive } from '../../components/shared.jsx'
 import { AnimatePresence, Avatar, Card, EmptyState, Icon, Segmented, Sheet, courseColor, useLookup } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
 import { WEEKDAYS } from '../../lib/dates.js'
 import { affectedStudents } from '../../lib/schedule.js'
 
 const ROLE_TONE = { Student: 'blue', Lecturer: 'orange', Admin: 'indigo' }
-
-export function AdminOverview() {
-  const { state } = useStore()
-  const count = (role) => state.users.filter((u) => u.Role === role && u.Is_Active).length
-  const recent = [...state.announcements].sort((a, b) => b.Created_At.localeCompare(a.Created_At)).slice(0, 4)
-  const tasks = [
-    ['/admin/users', 'users', 'User accounts', 'Add, edit or deactivate students and lecturers'],
-    ['/admin/courses', 'course', 'Courses & OCCs', 'Weekly slot, venue and lecturer for each OCC'],
-    ['/admin/enrolments', 'enrol', 'Enrolments', 'Who is in each OCC, which decides who gets alerts'],
-    ['/admin/notice', 'megaphone', 'Faculty notice', 'Post to everyone in FCSIT'],
-  ]
-  return (
-    <Layout title="Overview">
-      <div className="stats">
-        <div className="stat"><span className="label">Active users</span><span className="num">{state.users.filter((u) => u.Is_Active).length}</span><span className="sub">{count('Student')} students · {count('Lecturer')} lecturers</span></div>
-        <div className="stat"><span className="label">OCCs</span><span className="num">{state.occs.length}</span><span className="sub">{state.courses.length} courses · {state.enrolments.length} enrolments</span></div>
-        <div className="stat"><span className="label">Alerts sent</span><span className="num">{state.notifications.length}</span><span className="sub">from {state.announcements.length} announcements</span></div>
-      </div>
-      <div className="split">
-        <Card title="Latest announcements" action={<Link className="btn secondary small" to="/admin/announcements">Archive</Link>}>
-          {recent.map((a) => <AnnouncementItem key={a.Announcement_ID} a={a} />)}
-        </Card>
-        <Card title="Manage">
-          {tasks.map(([to, icon, label, sub]) => (
-            <Link key={to} to={to} className="row-item" style={{ color: 'inherit', alignItems: 'center', textDecoration: 'none' }}>
-              <span style={{ width: 34, height: 34, borderRadius: 9, background: 'var(--blue-tint)', color: 'var(--blue)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={icon} /></span>
-              <span style={{ flex: 1 }}><span className="headline">{label}</span><br /><span className="footnote muted">{sub}</span></span>
-              <span className="subtle"><Icon name="chevR" size={16} /></span>
-            </Link>
-          ))}
-        </Card>
-      </div>
-    </Layout>
-  )
-}
 
 /** FDD 1.2 Manage user accounts, 1.3 Assign roles */
 export function AdminUsers() {

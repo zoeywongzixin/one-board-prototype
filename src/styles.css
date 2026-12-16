@@ -471,3 +471,16 @@ mark.highlight { background: rgba(255, 204, 0, 0.35); color: inherit; border-rad
 .preview-card { max-width: 520px; }
 .preview-card .tt-class .code { white-space: nowrap; font-size: 12px; }
 .callout.red .footnote > span:first-child { color: var(--label); }
+
+/* Student home: one short line of what matters now */
+.glance { display: flex; gap: 10px; flex-wrap: wrap; }
+.glance-item {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px;
+  background: var(--surface); box-shadow: var(--shadow); color: var(--label); font-size: 14px; transition: var(--press);
+}
+a.glance-item:hover { text-decoration: none; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08); }
+a.glance-item:active { transform: scale(0.98); }
+.glance-item svg { color: var(--label-3); flex: none; }
+.glance-item.red { background: var(--red-tint); box-shadow: none; }
+.glance-item.red svg, .glance-item.red strong { color: var(--red-text); }
+@media (max-width: 820px) { .glance-item { width: 100%; border-radius: 14px; } }

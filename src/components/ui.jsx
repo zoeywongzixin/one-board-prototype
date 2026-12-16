@@ -155,7 +155,7 @@ export function courseColor(code) {
 export function ModeBadge({ session }) {
   if (session.status === 'cancelled') return <span className="badge red">Cancelled</span>
   if (session.mode === 'Online') return <span className="badge blue">Online</span>
-  return <span className="badge">In person</span>
+  return null // in person is the normal case, so it needs no label
 }
 
 export function ChangeBadge({ type }) {

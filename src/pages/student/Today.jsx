@@ -1,91 +1,58 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout.jsx'
-import { AnnouncementItem, ChangeDetail, DeadlineRow, SessionRow } from '../../components/shared.jsx'
-import { AnimatePresence, Card, EmptyState, Icon } from '../../components/ui.jsx'
+import { WeekView } from '../../components/shared.jsx'
+import { Icon } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
-import { addDays, daysUntil, fmtDateLong, timeAgo, toISODate } from '../../lib/dates.js'
+import { addDays, daysUntil, toISODate } from '../../lib/dates.js'
 import { daySessions, occIdsForUser } from '../../lib/schedule.js'
 
-// The daily summary students asked for in the WP5 interview.
-export default function Today() {
-  const { state, currentUser, today, markRead } = useStore()
-  const [open, setOpen] = useState(null)
+/**
+ * Student home: the timetable itself, with one short line on top that answers
+ * "what do I need to know right now?" (next class, any change, next deadline).
+ */
+export default function StudentHome() {
+  const { state, currentUser, today } = useStore()
   const todayISO = toISODate(today)
-  const tomorrowISO = toISODate(addDays(today, 1))
-  const todays = daySessions(state, currentUser, todayISO)
-  const tomorrows = daySessions(state, currentUser, tomorrowISO)
-  const changes = [...todays, ...tomorrows].filter((s) => s.status !== 'normal').length
-  const live = todays.filter((s) => s.status !== 'cancelled')
-  const online = live.filter((s) => s.mode === 'Online').length
+  const soon = [...daySessions(state, currentUser, todayISO), ...daySessions(state, currentUser, toISODate(addDays(today, 1)))]
+  const change = soon.find((s) => s.status !== 'normal')
+  const next = daySessions(state, currentUser, todayISO).find((s) => s.status !== 'cancelled')
 
   const myOccs = occIdsForUser(state, currentUser)
   const due = (d) => d.Extended_Due_Date || d.Original_Due_Date
-  const upcoming = state.deadlines.filter((d) => myOccs.includes(d.OCC_ID) && daysUntil(due(d), today) >= 0).sort((a, b) => due(a).localeCompare(due(b)))
-  const thisWeek = upcoming.filter((d) => daysUntil(due(d), today) <= 7)
+  const nextDeadline = state.deadlines.filter((d) => myOccs.includes(d.OCC_ID) && daysUntil(due(d), today) >= 0).sort((a, b) => due(a).localeCompare(due(b)))[0]
+  const unread = state.notifications.filter((n) => n.User_ID === currentUser.User_ID && !n.Is_Read).length
+  const left = nextDeadline ? daysUntil(due(nextDeadline), today) : null
 
-  const alerts = state.notifications.filter((n) => n.User_ID === currentUser.User_ID && !n.Is_Read).sort((a, b) => b.Sent_At.localeCompare(a.Sent_At))
-  const latest = state.announcements.filter((a) => a.OCC_ID === null || myOccs.includes(a.OCC_ID)).sort((a, b) => b.Created_At.localeCompare(a.Created_At)).slice(0, 3)
-
-  const firstName = currentUser.Full_Name.split(' ')[0]
+  const when = (s) => (s.date === todayISO ? 'Today' : 'Tomorrow')
+  const what = (s) => (s.status === 'cancelled' ? 'is cancelled' : s.mode === 'Online' ? 'is online' : s.start !== s.original.start ? `moved to ${s.start}` : `moved to ${s.venue}`)
 
   return (
-    <Layout title={`Good day, ${firstName}`}>
-      <div className="stats">
-        <div className="stat">
-          <span className="label">Classes today</span>
-          <span className="num">{live.length}</span>
-          <span className="sub">{live.length ? (online ? `${online} online · ${live.length - online} in person` : 'all in person') : 'free day'}</span>
+    <Layout title={`Hi, ${currentUser.Full_Name.split(' ')[0]}`}>
+      <div className="glance">
+        {change ? (
+          <Link to="/student/notifications" className="glance-item red">
+            <Icon name="alert" />
+            <span><strong>{when(change)}: {change.occ.Course_Code} {what(change)}</strong></span>
+          </Link>
+        ) : null}
+        <div className="glance-item">
+          <Icon name="today" />
+          <span>{next ? <>Next class <strong>{next.occ.Course_Code}</strong> at {next.start}, {next.venue}</> : 'No more classes today'}</span>
         </div>
-        <div className="stat">
-          <span className="label">Changes</span>
-          <span className={`num ${changes ? 'red' : ''}`}>{changes}</span>
-          <span className="sub">today and tomorrow</span>
-        </div>
-        <div className="stat">
-          <span className="label">Due this week</span>
-          <span className="num">{thisWeek.length}</span>
-          <span className="sub">{thisWeek[0] ? `next: ${thisWeek[0].Task_Title}` : 'nothing due'}</span>
-        </div>
+        {nextDeadline ? (
+          <Link to="/student/deadlines" className="glance-item">
+            <Icon name="deadline" />
+            <span><strong>{nextDeadline.Task_Title}</strong> due {left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}</span>
+          </Link>
+        ) : null}
+        {unread ? (
+          <Link to="/student/notifications" className="glance-item">
+            <Icon name="bell" />
+            <span><strong>{unread}</strong> new alert{unread > 1 ? 's' : ''}</span>
+          </Link>
+        ) : null}
       </div>
-
-      {alerts.length ? (
-        <section className="callout red" aria-live="polite">
-          <Icon name="bell" />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 0 }}>
-            <strong>{alerts.length} new alert{alerts.length > 1 ? 's' : ''} for your classes</strong>
-            {alerts.slice(0, 3).map((n) => (
-              <span key={n.Notification_ID} className="footnote" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
-                <span>{n.Message}</span>
-                <span className="subtle">{timeAgo(n.Sent_At)}</span>
-                <button className="btn plain small" onClick={() => markRead(n.Notification_ID)}>Mark as read</button>
-              </span>
-            ))}
-            <Link to="/student/notifications" className="footnote" style={{ fontWeight: 600 }}>All alerts</Link>
-          </div>
-        </section>
-      ) : null}
-
-      <div className="split">
-        <div className="stack">
-          <Card title={`Today · ${fmtDateLong(todayISO)}`} action={<Link to="/student/timetable" className="btn secondary small">Week</Link>}>
-            {todays.length ? todays.map((s) => <SessionRow key={s.key} s={s} onOpen={setOpen} />) : <EmptyState>No classes today.</EmptyState>}
-          </Card>
-          <Card title={`Tomorrow · ${fmtDateLong(tomorrowISO)}`}>
-            {tomorrows.length ? tomorrows.map((s) => <SessionRow key={s.key} s={s} onOpen={setOpen} />) : <EmptyState>No classes tomorrow.</EmptyState>}
-          </Card>
-        </div>
-        <div className="stack">
-          <Card title="Coming up" action={<Link to="/student/deadlines" className="btn secondary small">Calendar</Link>}>
-            {upcoming.length ? upcoming.slice(0, 3).map((d) => <DeadlineRow key={d.Deadline_ID} d={d} />) : <EmptyState>No upcoming deadlines.</EmptyState>}
-          </Card>
-          <Card title="Latest announcements" action={<Link to="/student/announcements" className="btn secondary small">All</Link>}>
-            {latest.map((a) => <AnnouncementItem key={a.Announcement_ID} a={a} />)}
-          </Card>
-        </div>
-      </div>
-
-      <AnimatePresence>{open ? <ChangeDetail key="d" session={open} onClose={() => setOpen(null)} /> : null}</AnimatePresence>
+      <WeekView user={currentUser} />
     </Layout>
   )
 }

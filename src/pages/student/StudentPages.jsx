@@ -1,20 +1,10 @@
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout.jsx'
-import { Archive, DeadlineRow, MonthCalendar, WeekView } from '../../components/shared.jsx'
+import { Archive, DeadlineRow, MonthCalendar } from '../../components/shared.jsx'
 import { Card, EmptyState, useLookup } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
 import { daysUntil, fmtDateTime, timeAgo } from '../../lib/dates.js'
 import { occIdsForUser } from '../../lib/schedule.js'
-
-/** FDD 4.1 Display timetable with class mode and venue */
-export function StudentTimetable() {
-  const { currentUser } = useStore()
-  return (
-    <Layout title="Timetable">
-      <WeekView user={currentUser} />
-    </Layout>
-  )
-}
 
 /** FDD 5.3 View deadline calendar */
 export function StudentDeadlines() {
@@ -71,7 +61,7 @@ export function StudentNotifications() {
                   <span className="footnote subtle" title={fmtDateTime(n.Sent_At)}>{ann ? `${occLabel(ann.OCC_ID)} · ` : ''}{timeAgo(n.Sent_At)}</span>
                 </div>
                 <div className="row" style={{ gap: 6 }}>
-                  <Link className="btn secondary small" to="/student/timetable" onClick={() => markRead(n.Notification_ID)}>Timetable</Link>
+                  <Link className="btn secondary small" to="/student" onClick={() => markRead(n.Notification_ID)}>Timetable</Link>
                   {!n.Is_Read ? <button className="btn plain small" onClick={() => markRead(n.Notification_ID)}>Mark as read</button> : null}
                 </div>
               </div>
