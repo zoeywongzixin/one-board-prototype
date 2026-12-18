@@ -15,7 +15,7 @@ const occLabel = (s, occId) => {
 }
 
 /** 3.1 + 3.2 + 5.1 + 6.1/6.2: post to one or more OCCs, with an optional class change and deadline. */
-export function postAnnouncement(s, authorId, { occIds, title, content, change, deadline }) {
+export function postAnnouncement(s, authorId, { occIds, title, content, change, deadline, source = 'One Board' }) {
   const t = now()
   let annId = nextId(s.announcements, 'Announcement_ID')
   let chId = nextId(s.timetableChanges, 'Change_ID')
@@ -26,7 +26,7 @@ export function postAnnouncement(s, authorId, { occIds, title, content, change, 
 
   for (const occId of occIds) {
     const occ = s.occs.find((o) => o.OCC_ID === occId)
-    ann.push({ Announcement_ID: annId, Author_ID: authorId, OCC_ID: occId, Title: title, Content: content, Category: 'Course', Created_At: t, Updated_At: null })
+    ann.push({ Announcement_ID: annId, Author_ID: authorId, OCC_ID: occId, Title: title, Content: content, Category: 'Course', Source: source, Created_At: t, Updated_At: null })
     const messages = []
     if (change) {
       const row = { Change_ID: chId++, Announcement_ID: annId, OCC_ID: occId, Affected_Date: change.Affected_Date, Change_Type: change.Change_Type, New_Time: change.New_Time || null, New_Venue: change.New_Venue || null }
@@ -61,7 +61,7 @@ export function postAnnouncement(s, authorId, { occIds, title, content, change, 
 
 /** 3.3 Faculty-wide notice (Admin). */
 export function postFacultyNotice(s, authorId, { title, content }) {
-  const row = { Announcement_ID: nextId(s.announcements, 'Announcement_ID'), Author_ID: authorId, OCC_ID: null, Title: title, Content: content, Category: 'Faculty', Created_At: now(), Updated_At: null }
+  const row = { Announcement_ID: nextId(s.announcements, 'Announcement_ID'), Author_ID: authorId, OCC_ID: null, Title: title, Content: content, Category: 'Faculty', Source: 'One Board', Created_At: now(), Updated_At: null }
   return { state: { ...s, announcements: [...s.announcements, row] }, ops: [{ type: 'insert', table: 'announcements', rows: [row] }] }
 }
 
@@ -120,7 +120,7 @@ export function extendDeadline(s, authorId, deadlineId, newDue, note) {
   if (!dl) return { state: s, ops: [] }
   const t = now()
   const annId = nextId(s.announcements, 'Announcement_ID')
-  const ann = { Announcement_ID: annId, Author_ID: authorId, OCC_ID: dl.OCC_ID, Title: `Deadline extended: ${dl.Task_Title}`, Content: note || `The deadline for “${dl.Task_Title}” has been extended.`, Category: 'Course', Created_At: t, Updated_At: null }
+  const ann = { Announcement_ID: annId, Author_ID: authorId, OCC_ID: dl.OCC_ID, Title: `Deadline extended: ${dl.Task_Title}`, Content: note || `The deadline for “${dl.Task_Title}” has been extended.`, Category: 'Course', Source: 'One Board', Created_At: t, Updated_At: null }
   let nId = nextId(s.notifications, 'Notification_ID')
   const nt = affectedStudents(s, dl.OCC_ID).map((sid) => ({ Notification_ID: nId++, User_ID: sid, Announcement_ID: annId, Message: `${occLabel(s, dl.OCC_ID)}: “${dl.Task_Title}” deadline extended`, Is_Read: false, Sent_At: t }))
   return {

@@ -53,6 +53,7 @@ create table announcements (
   title            text not null,
   content          text not null default '',
   category         text not null check (category in ('Course', 'Faculty')),
+  source           text not null default 'One Board' check (source in ('One Board', 'SPeCTRUM')),  -- where it was posted
   created_at       timestamptz not null default now(),
   updated_at       timestamptz
 );

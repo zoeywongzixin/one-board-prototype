@@ -5,6 +5,7 @@ import Login, { HOME } from './pages/Login.jsx'
 import StudentHome from './pages/student/Today.jsx'
 import { StudentAnnouncements, StudentDeadlines, StudentNotifications } from './pages/student/StudentPages.jsx'
 import PostAnnouncement from './pages/lecturer/PostAnnouncement.jsx'
+import SpectrumSim from './pages/lecturer/SpectrumSim.jsx'
 import { LecturerArchive, LecturerDeadlines, LecturerHome, MyAnnouncements } from './pages/lecturer/LecturerPages.jsx'
 import { AdminArchive, AdminCourses, AdminEnrolments, AdminNotice, AdminUsers } from './pages/admin/AdminPages.jsx'
 
@@ -47,6 +48,7 @@ export default function App() {
 
       <Route path="/lecturer" element={L(<LecturerHome />)} />
       <Route path="/lecturer/post" element={L(<PostAnnouncement />)} />
+      <Route path="/lecturer/spectrum" element={L(<SpectrumSim />)} />
       <Route path="/lecturer/posts" element={L(<MyAnnouncements />)} />
       <Route path="/lecturer/deadlines" element={L(<LecturerDeadlines />)} />
       <Route path="/lecturer/timetable" element={<Navigate to="/lecturer" replace />} />

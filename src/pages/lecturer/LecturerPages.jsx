@@ -7,12 +7,19 @@ import { useStore } from '../../store/StoreContext.jsx'
 import { addDays, toISODate } from '../../lib/dates.js'
 import { affectedStudents } from '../../lib/schedule.js'
 
-/** Lecturer home: the teaching timetable, with one clear action. */
+/** Lecturer home: the teaching timetable. Lecturers keep posting in SPeCTRUM. */
 export function LecturerHome() {
   const { currentUser } = useStore()
   const name = currentUser.Full_Name.replace(/^(Assoc\. Prof\. )?Dr\. /, '').split(' ')[0]
   return (
-    <Layout title={`Hi, Dr. ${name}`} actions={<Link to="/lecturer/post" className="btn"><Icon name="plus" size={16} />Post an update</Link>}>
+    <Layout title={`Hi, Dr. ${name}`} actions={<Link to="/lecturer/post" className="btn secondary">Post in One Board</Link>}>
+      <div className="callout blue" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+        <Icon name="megaphone" />
+        <span style={{ flex: 1, minWidth: 240 }}>
+          <strong>Keep posting in SPeCTRUM.</strong> Tick <em>Send to One Board</em> and choose the change. Students’ timetables update here and only that class is alerted.
+        </span>
+        <Link to="/lecturer/spectrum" className="btn">Open SPeCTRUM (simulated)</Link>
+      </div>
       <WeekView user={currentUser} title="Your teaching week" />
     </Layout>
   )

@@ -70,7 +70,7 @@ export function ChangeDetail({ session, onClose }) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <h3 className="headline">{ann.Title}</h3>
                     <p className="muted">{ann.Content}</p>
-                    <p className="footnote subtle">{user(ann.Author_ID)?.Full_Name} · {fmtDateTime(ann.Created_At)}</p>
+                    <p className="footnote subtle">{user(ann.Author_ID)?.Full_Name} · {fmtDateTime(ann.Created_At)}{ann.Source === 'SPeCTRUM' ? ' · posted in SPeCTRUM' : ''}</p>
                   </div>
                 </div>
               ) : null}
@@ -244,6 +244,7 @@ export function AnnouncementItem({ a, query, actions }) {
         <span>{occName(a.OCC_ID)}</span>
         <span aria-hidden="true">·</span>
         <span title={fmtDateTime(a.Created_At)}>{timeAgo(a.Created_At)}</span>
+        {a.Source === 'SPeCTRUM' ? <span className="badge indigo">via SPeCTRUM</span> : null}
         {a.Updated_At ? <span className="badge">Edited</span> : null}
       </div>
       <h3><Highlight text={a.Title} query={query} /></h3>

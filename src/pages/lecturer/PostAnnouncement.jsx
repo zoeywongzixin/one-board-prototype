@@ -90,7 +90,7 @@ export default function PostAnnouncement() {
   }
 
   return (
-    <Layout title="Post an update" subtitle="Post once · it reaches every enrolled student">
+    <Layout title="Post in One Board" subtitle="Backup to SPeCTRUM · use it when a change was not posted there">
       <form className="split" onSubmit={submit} noValidate>
         <div className="card card-pad form" style={{ gap: 24 }}>
           <div className="form" style={{ gap: 10 }}>

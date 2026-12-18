@@ -1,0 +1,72 @@
+/* Simulated SPeCTRUM page: a plain Moodle-style look, no UM branding.
+   Kept separate from One Board's own design on purpose, so it is clear
+   that this screen stands for another system. */
+
+.sp { min-height: 100vh; background: #f8f9fa; color: #1d2125; font: 15px/1.5 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; }
+.sp a { color: #0f6cbf; }
+
+.sp-sim {
+  background: #fff3cd; color: #664d03; border-bottom: 1px solid #ffe69c; padding: 8px 24px; font-size: 13px;
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+.sp-sim a { margin-left: auto; font-weight: 600; }
+
+.sp-nav { display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 24px; background: #fff; border-bottom: 1px solid #dee2e6; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04); }
+.sp-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; color: #1d2125; }
+.sp-logo em { font-style: normal; font-weight: 400; font-size: 12px; color: #6a737b; border: 1px dashed #adb5bd; border-radius: 4px; padding: 0 5px; }
+.sp-mark { width: 28px; height: 28px; border-radius: 6px; background: #0f6cbf; color: #fff; display: grid; place-items: center; font-size: 15px; }
+.sp-links { display: flex; gap: 22px; height: 100%; }
+.sp-links span { display: flex; align-items: center; color: #1d2125; border-bottom: 3px solid transparent; }
+.sp-links span.on { border-bottom-color: #0f6cbf; }
+.sp-user { margin-left: auto; font-size: 14px; color: #495057; }
+
+.sp-page { max-width: 1000px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.sp-course-head { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px 24px 0; display: flex; flex-direction: column; gap: 10px; }
+.sp-course-head h1 { font-size: 26px; font-weight: 700; margin: 0; letter-spacing: 0; font-family: inherit; }
+.sp-course-pick select { font-size: 13px; padding: 4px 8px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; }
+.sp-tabs { display: flex; gap: 22px; border-top: 1px solid #dee2e6; margin: 4px -24px 0; padding: 0 24px; }
+.sp-tabs span { padding: 10px 0; font-size: 14px; border-bottom: 3px solid transparent; }
+.sp-tabs span.on { border-bottom-color: #0f6cbf; font-weight: 600; }
+.sp-crumbs { font-size: 13px; color: #6a737b; }
+
+.sp-form { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.sp-form h2 { font-size: 20px; font-weight: 600; margin: 0 0 6px; font-family: inherit; letter-spacing: 0; }
+.sp-row { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+.sp-row > label, .sp-row > span:first-child { padding-top: 7px; font-size: 14px; }
+.sp input:not([type='checkbox']), .sp select, .sp textarea {
+  font: inherit; font-size: 15px; padding: 6px 10px; border: 1px solid #8f959e; border-radius: 6px; background: #fff; color: #1d2125; width: 100%; max-width: 520px;
+}
+.sp input[type='date'], .sp input[type='time'] { width: auto; }
+.sp input:focus, .sp select:focus, .sp textarea:focus { outline: none; border-color: #0f6cbf; box-shadow: 0 0 0 3px rgba(15, 108, 191, 0.25); }
+.sp [aria-invalid='true'] { border-color: #ca3120 !important; }
+.sp-err { color: #ca3120; font-size: 13px; margin-top: 4px; }
+.req { color: #ca3120; }
+.sp-editor { max-width: 640px; border: 1px solid #8f959e; border-radius: 6px; overflow: hidden; }
+.sp-editor textarea { border: none !important; border-radius: 0 !important; max-width: none !important; resize: vertical; box-shadow: none !important; }
+.sp-toolbar { display: flex; gap: 14px; padding: 6px 10px; background: #f1f3f5; border-bottom: 1px solid #dee2e6; color: #495057; font-size: 14px; }
+.sp-inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.sp-plugin { border: 2px solid #0f6cbf; border-radius: 8px; padding: 12px 16px 16px; margin: 6px 0; display: flex; flex-direction: column; gap: 12px; background: #f5f9fd; }
+.sp-plugin legend { font-weight: 700; padding: 0 6px; color: #0f6cbf; }
+.sp-check { display: flex; flex-direction: column; gap: 2px; font-weight: 600; padding-top: 4px; }
+.sp-check input { margin-right: 8px; width: 16px; height: 16px; vertical-align: -3px; }
+.sp-help { font-weight: 400; font-size: 13px; color: #495057; padding-left: 24px; max-width: 520px; }
+
+.sp-btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 16px; border-radius: 6px; border: 1px solid #0f6cbf; background: #0f6cbf; color: #fff !important; font: inherit; font-weight: 500; cursor: pointer; text-decoration: none; }
+.sp-btn:hover { background: #0c589c; text-decoration: none; }
+.sp-btn.secondary { background: #ced4da; border-color: #ced4da; color: #1d2125 !important; }
+.sp-btn:disabled { opacity: 0.6; }
+.sp-req-note { font-size: 13px; color: #6a737b; margin: 0; }
+
+.sp-alert { border-radius: 8px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.sp-alert.ok { background: #d1e7dd; color: #0a3622; border: 1px solid #a3cfbb; }
+.sp-alert p { margin: 0; }
+.sp-ob-result { background: #fff; border-radius: 6px; padding: 12px 14px; color: #1d2125; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.sp-ob-result ul { margin: 0; padding-left: 18px; font-size: 14px; }
+
+@media (max-width: 760px) {
+  .sp-row { grid-template-columns: 1fr; gap: 6px; }
+  .sp-row > span:first-child:empty { display: none; }
+  .sp-links { display: none; }
+  .sp-page { padding: 14px; }
+}

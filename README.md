@@ -3,7 +3,7 @@
 **Announcements that update your timetable.**
 WIA2006 Systems Analysis, Modelling and Design · Group 3 (UniBoard) · OCC 1 · Sem 1 2026/27
 
-One Board is a web app for FCSIT. A lecturer posts a class change once. The student's live timetable updates by itself, and only the students enrolled in that OCC get an alert.
+One Board is a web app for FCSIT. Lecturers keep posting in SPeCTRUM as they do today; with a proposed **Send to One Board** option, a class change also reaches One Board. The student's live timetable updates by itself, and only the students enrolled in that OCC get an alert.
 
 **Live demo:** https://zoeywongzixin.github.io/one-board-prototype/
 **Demo mode (data kept in your browser only):** https://zoeywongzixin.github.io/one-board-prototype/?demo
@@ -24,11 +24,17 @@ All people and data are fictional. **Reset demo data** at the top of every page 
 
 ## Demo script (2 minutes, two devices)
 
-1. On a phone, log in as **Aina (student)**. *Today* shows the daily summary, changed classes and alerts.
-2. On a laptop, log in as **Dr. Farah (lecturer)** → *Post an update*. Pick WIA2006 OCC 1 → *Yes, change a class* → *Change room*, type a room, and post. The panel on the right shows what will happen before you post.
-3. Within a second, Aina's phone shows the new alert, and *Timetable* shows the old room struck through with the new one in red.
+1. On a phone, log in as **Aina (student)**. The home page is her week timetable, with today's changes, next class and next deadline on top.
+2. On a laptop, log in as **Dr. Farah (lecturer)** → *Post in SPeCTRUM* (simulated). Write the announcement as usual, keep **Send to One Board** ticked, choose *Yes, change the room*, type a room, and press *Post to forum*.
+3. Within a second, Aina's phone shows the new alert, and her timetable shows the old room struck through with the new one in red. The announcement is tagged *via SPeCTRUM*.
 4. Log in as **Haziq** (WIA2006 OCC 2): he did **not** get that alert. Targeting works.
 5. Log in as **Admin** to show user accounts, courses & OCCs, enrolments and faculty-wide notices.
+
+## Why lecturers post in SPeCTRUM
+
+During prototype review, a lecturer said they did not want to post the same information on a new platform. One Board therefore receives class changes from SPeCTRUM, where lecturers already post. A proposed SPeCTRUM (Moodle) plugin adds a **One Board** section to the announcement form: *Send to One Board*, *Does this change a class?* (online, room, time, cancel) and *Which class*. These few choices give One Board the change as structured data, which plain announcement text cannot. Posting directly in One Board is kept as a backup.
+
+The plugin needs approval and installation by UM's IT department, so the prototype shows it with a **simulated SPeCTRUM page** (`/lecturer/spectrum`). It is clearly labelled as a simulation, uses no UM branding, and sends nothing to UM. MAYA and WhatsApp stay out of scope.
 
 ## Architecture
 
@@ -62,8 +68,8 @@ All people and data are fictional. **Reset demo data** at the top of every page 
 | 2.1 Manage courses and OCCs | Manage Courses & OCCs | 2.0 Manage courses & OCCs | Admin → Courses & OCCs |
 | 2.2 Enrol students | Manage Courses & OCCs | 2.0 | Admin → Enrolments |
 | 2.3 View registered courses | View Personal Timetable | 2.0 | Student → Timetable, Lecturer → Teaching timetable |
-| 3.1 Post announcement to selected OCCs | Publish Course Announcement | 3.0 Manage announcements | Lecturer → Post an update |
-| 3.2 Publish class change | Update Class Schedule | 3.0 → 4.0 | Lecturer → Post an update (step 3) |
+| 3.1 Post announcement to selected OCCs | Publish Course Announcement | 3.0 Manage announcements | Lecturer → Post in SPeCTRUM (simulated plugin), or Post in One Board |
+| 3.2 Publish class change | Update Class Schedule | 3.0 → 4.0 (via SPeCTRUM) | SPeCTRUM form → *Does this change a class?*, or Post in One Board (step 3) |
 | 3.3 Publish faculty-wide notice | Publish Faculty-Wide Announcement | 3.0 | Admin → Faculty notice |
 | 3.4 Edit or delete own announcements | Edit Past Announcement | 3.0 | Lecturer → My announcements |
 | 4.1 Timetable with mode and venue | View Personal Timetable | 4.0 Update & view timetable | Student → Today, Timetable |
@@ -74,9 +80,12 @@ All people and data are fictional. **Reset demo data** at the top of every page 
 | 6.1 Identify affected students, 6.2 Targeted alert | Receive Targeted Notification | 6.0 Send targeted alerts | Student → Alerts, bell icon |
 | 7.1–7.3 Archive, search and filter | Search & Filter Announcements («extend») | 7.0 Search & archive notices | Announcements / Archive |
 
-The tables in `supabase/schema.sql` are the 8 ERD entities (D1–D7 data stores in the DFD, plus COURSE). Two small additions to the ERD were needed:
+The tables in `supabase/schema.sql` are the 8 ERD entities (D1–D7 data stores in the DFD, plus COURSE). Three small additions to the ERD were needed:
 - `users.is_active`, so admin can deactivate accounts (FDD 1.2).
 - `timetable_changes.change_type` also allows `Online`, for classes moved online (the haze case from the interviews).
+- `announcements.source` (`One Board` or `SPeCTRUM`), to show where each announcement was posted.
+
+If you ran `schema.sql` before 18 Dec 2026, also run `supabase/migrations/002_announcement_source.sql` once.
 
 ## Design
 
@@ -113,7 +122,7 @@ src/
   data/seed.js            demo data, named after the ERD
   components/             layout, sheets, segmented control, timetable grid
   pages/student/          Today, Timetable, Deadlines, Announcements, Alerts
-  pages/lecturer/         My classes, Post an update, My announcements, Deadlines
+  pages/lecturer/         Timetable, simulated SPeCTRUM form, Post in One Board, My posts, Deadlines
   pages/admin/            Users, Courses & OCCs, Enrolments, Faculty notice
 supabase/schema.sql       the 8 tables, security policies and realtime setup
 ```

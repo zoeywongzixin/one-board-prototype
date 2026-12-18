@@ -13,7 +13,8 @@ export const NAV = {
   ],
   Lecturer: [
     { to: '/lecturer', label: 'Timetable', icon: 'timetable', end: true },
-    { to: '/lecturer/post', label: 'Post an update', short: 'Post', icon: 'post' },
+    { to: '/lecturer/spectrum', label: 'Post in SPeCTRUM', short: 'SPeCTRUM', icon: 'megaphone' },
+    { to: '/lecturer/post', label: 'Post in One Board', short: 'Post', icon: 'post' },
     { to: '/lecturer/posts', label: 'My posts', short: 'Posts', icon: 'list' },
     { to: '/lecturer/deadlines', label: 'Deadlines', icon: 'deadline' },
   ],
