@@ -71,7 +71,7 @@ export function buildSeed(today) {
 
   const announcements = [
     { Announcement_ID: 1, Author_ID: 2, OCC_ID: 1, Title: 'Class moves online because of the haze', Content: 'Due to the haze (API above 150 this morning), our next class will be held online on Microsoft Teams. Same time. The link is in the Teams channel. Please join 5 minutes early.', Category: 'Course', Source: 'SPeCTRUM', Created_At: at(-1, 21, 5), Updated_At: null },
-    { Announcement_ID: 2, Author_ID: 2, OCC_ID: 3, Title: 'Room change for the next lecture', Content: 'BK2 is being used for an exam, so our next lecture will be in DK3 on the ground floor. Time stays the same.', Category: 'Course', Source: 'SPeCTRUM', Created_At: at(-1, 16, 40), Updated_At: null },
+    { Announcement_ID: 2, Author_ID: 2, OCC_ID: 3, Title: 'Room change for the next lecture', Content: 'BK2 is being used for an exam, so our next lecture will be in MM3. Time stays the same.', Category: 'Course', Source: 'SPeCTRUM', Created_At: at(-1, 16, 40), Updated_At: null },
     { Announcement_ID: 3, Author_ID: 3, OCC_ID: 4, Title: 'No class this week', Content: 'I will be at a conference, so this week’s class is cancelled. A replacement recording will be uploaded on Spectrum by Friday.', Category: 'Course', Source: 'One Board', Created_At: at(-2, 10, 15), Updated_At: null },
     { Announcement_ID: 4, Author_ID: 4, OCC_ID: 6, Title: 'Project report draft: submission date', Content: 'Please submit your project report draft as one PDF per group. Use the template on Spectrum and include the AI use declaration form.', Category: 'Course', Source: 'SPeCTRUM', Created_At: at(-3, 11, 0), Updated_At: null },
     { Announcement_ID: 5, Author_ID: 3, OCC_ID: 5, Title: 'Tutorial 5 solutions uploaded', Content: 'The worked solutions for Tutorial 5 (dynamic programming) are now on Spectrum. Bring your questions to Wednesday’s class.', Category: 'Course', Source: 'SPeCTRUM', Created_At: at(-2, 15, 30), Updated_At: null },
@@ -87,7 +87,7 @@ export function buildSeed(today) {
 
   const timetableChanges = [
     { Change_ID: 1, Announcement_ID: 1, OCC_ID: 1, Affected_Date: thisWeek(1), Change_Type: 'Online', New_Time: null, New_Venue: 'Online (Microsoft Teams)' },
-    { Change_ID: 2, Announcement_ID: 2, OCC_ID: 3, Affected_Date: thisWeek(3), Change_Type: 'Room', New_Time: null, New_Venue: 'DK3' },
+    { Change_ID: 2, Announcement_ID: 2, OCC_ID: 3, Affected_Date: thisWeek(3), Change_Type: 'Room', New_Time: null, New_Venue: 'MM3' },
     { Change_ID: 3, Announcement_ID: 3, OCC_ID: 4, Affected_Date: thisWeek(4), Change_Type: 'Cancel', New_Time: null, New_Venue: null },
     { Change_ID: 5, Announcement_ID: 13, OCC_ID: 7, Affected_Date: next(7), Change_Type: 'Room', New_Time: null, New_Venue: 'DK2' },
     { Change_ID: 4, Announcement_ID: 9, OCC_ID: 2, Affected_Date: thisWeek(2), Change_Type: 'Reschedule', New_Time: '16:00', New_Venue: null },
@@ -109,7 +109,7 @@ export function buildSeed(today) {
     }
   }
   notify(1, 'WIA2006 OCC 1: next class moved online (Microsoft Teams)', at(-1, 21, 5))
-  notify(2, 'WIA2001 OCC 1: next lecture moved to DK3', at(-1, 16, 40))
+  notify(2, 'WIA2001 OCC 1: next lecture moved to MM3', at(-1, 16, 40))
   notify(3, 'WIA2004 OCC 1: this week’s class is cancelled', at(-2, 10, 15), [10])
   notify(9, 'WIA2006 OCC 2: next class moved to 16:00', at(-1, 9, 30))
   notify(13, 'WIA2003 OCC 1: Friday class moved to DK2', at(-1, 18, 20))

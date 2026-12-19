@@ -5,7 +5,7 @@ import Layout from '../../components/Layout.jsx'
 import { ChangeBadge, Icon, Segmented, SPRING, courseColor, useLookup } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
 import { addDays, fmtDay, parseDate, toISODate } from '../../lib/dates.js'
-import { affectedStudents, buildSession, describeChange, nextSessionDate, ONLINE_VENUE } from '../../lib/schedule.js'
+import { affectedStudents, buildSession, describeChange, nextSessionDate, ONLINE_VENUE, VENUES } from '../../lib/schedule.js'
 
 const CHANGE_TYPES = [
   { value: 'Online', label: 'Move online', hint: 'haze, lecturer away' },
@@ -147,7 +147,7 @@ export default function PostAnnouncement() {
                     {changeType === 'Room' ? (
                       <div className="field">
                         <label htmlFor="venue">New room</label>
-                        <input id="venue" className="input" value={newVenue} onChange={(e) => setNewVenue(e.target.value)} placeholder="DK3" />
+                        <select id="venue" className="input" value={newVenue} onChange={(e) => setNewVenue(e.target.value)}><option value="">Choose a room</option>{VENUES.map((v) => <option key={v}>{v}</option>)}</select>
                       </div>
                     ) : null}
                     {changeType === 'Reschedule' ? (

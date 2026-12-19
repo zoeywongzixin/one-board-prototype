@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../store/StoreContext.jsx'
 import { addDays, fmtDay, parseDate, toISODate } from '../../lib/dates.js'
-import { affectedStudents, describeChange, nextSessionDate, ONLINE_VENUE } from '../../lib/schedule.js'
+import { affectedStudents, describeChange, nextSessionDate, ONLINE_VENUE, VENUES } from '../../lib/schedule.js'
 import { Toast } from '../../components/ui.jsx'
 import './spectrum.css'
 
@@ -204,7 +204,7 @@ export default function SpectrumSim() {
                   <div className="sp-row">
                     <label htmlFor="sp-venue">New room <span className="req">*</span></label>
                     <div>
-                      <input id="sp-venue" value={venue} onChange={(e) => { setVenue(e.target.value); setErrors((x) => ({ ...x, venue: undefined })) }} placeholder="e.g. DK3" aria-invalid={!!errors.venue} />
+                      <select id="sp-venue" value={venue} onChange={(e) => { setVenue(e.target.value); setErrors((x) => ({ ...x, venue: undefined })) }} aria-invalid={!!errors.venue}><option value="">Choose a room</option>{VENUES.map((v) => <option key={v}>{v}</option>)}</select>
                       {errors.venue ? <div className="sp-err">- {errors.venue}</div> : null}
                     </div>
                   </div>

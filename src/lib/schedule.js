@@ -6,6 +6,8 @@ import { addDays, addHours, startOfWeek, toISODate, weekdayIndex } from './dates
 
 export const CLASS_HOURS = 2
 export const ONLINE_VENUE = 'Online (Microsoft Teams)'
+/** FCSIT teaching rooms used in the prototype. */
+export const VENUES = ['DK1', 'DK2', 'BK1', 'BK2', 'MM1', 'MM2', 'MM3', 'MM4', 'MM5', 'MM6', 'MM7', 'MM8']
 
 /** Date (ISO) of this OCC's class in the week that starts on weekStart. */
 export function sessionDateInWeek(occ, weekStart) {

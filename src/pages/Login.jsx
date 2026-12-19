@@ -24,7 +24,7 @@ function HeroPreview() {
         {['MON', 'TUE', 'WED'].map((d) => <div key={d} className="tt-head">{d}</div>)}
         {[
           ['08:00', ['WIX1003', 'BK2'], null, null],
-          ['09:00', null, ['WIA2001', 'DK3'], ['WIX1002', 'MM4']],
+          ['09:00', null, ['WIA2001', 'MM3'], ['WIX1002', 'MM4']],
           ['10:00', ['WIA2004', 'BK1'], null, 'cancel'],
         ].map(([t, ...cells], r) => [
           <div key={t} className={`tt-time ${r === 0 ? 'first' : ''}`}>{t}</div>,

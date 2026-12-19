@@ -5,7 +5,7 @@ import { Archive } from '../../components/shared.jsx'
 import { AnimatePresence, Avatar, Card, EmptyState, Icon, Segmented, Sheet, courseColor, useLookup } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
 import { WEEKDAYS } from '../../lib/dates.js'
-import { affectedStudents } from '../../lib/schedule.js'
+import { affectedStudents, VENUES } from '../../lib/schedule.js'
 
 const ROLE_TONE = { Student: 'blue', Lecturer: 'orange', Admin: 'indigo' }
 
@@ -198,7 +198,7 @@ function OccSheet({ occ, onClose }) {
         <div className="row">
           <div className="field"><label htmlFor="o-d">Day</label><select id="o-d" className="input" value={form.Default_Day} onChange={set('Default_Day')}>{WEEKDAYS.map((d) => <option key={d}>{d}</option>)}</select></div>
           <div className="field"><label htmlFor="o-t">Start</label><input id="o-t" type="time" step="1800" className="input" value={form.Default_Time} onChange={set('Default_Time')} /></div>
-          <div className="field"><label htmlFor="o-v">Venue</label><input id="o-v" className="input" value={form.Default_Venue} onChange={set('Default_Venue')} placeholder="DK1" /></div>
+          <div className="field"><label htmlFor="o-v">Venue</label><select id="o-v" className="input" value={form.Default_Venue} onChange={set('Default_Venue')}><option value="">Choose a room</option>{VENUES.map((v) => <option key={v}>{v}</option>)}</select></div>
         </div>
         {error ? <p className="error" role="alert">{error}</p> : null}
       </div>
