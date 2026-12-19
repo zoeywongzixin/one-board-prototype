@@ -19,7 +19,7 @@ function HeroPreview() {
   const delay = (s) => (reduce ? { duration: 0 } : { ...SPRING, delay: s })
   return (
     <div className="preview-card" aria-label="Example: WIA2006 on Wednesday at 10:00 is cancelled and students are alerted">
-      <div className="tt" style={{ gridTemplateColumns: '54px repeat(3, minmax(0, 1fr))', boxShadow: 'none', borderRadius: 12, border: '1px solid var(--separator)' }}>
+      <div className="tt" style={{ gridTemplateColumns: '54px repeat(3, minmax(0, 1fr))', boxShadow: 'none', borderRadius: 4, border: '1px solid var(--border)' }}>
         <div className="tt-corner" />
         {['MON', 'TUE', 'WED'].map((d) => <div key={d} className="tt-head">{d}</div>)}
         {[
@@ -34,7 +34,7 @@ function HeroPreview() {
                 <div className="tt-class cancelled" style={{ '--c': '#5856d6', margin: 0 }}>
                   <span className="code" style={{ position: 'relative', display: 'inline-block', alignSelf: 'flex-start' }}>
                     WIA2006 · DK1
-                    <motion.span aria-hidden="true" style={{ position: 'absolute', left: -3, right: -3, top: '54%', height: 2, background: '#ff3b30', borderRadius: 2, transformOrigin: 'left', rotate: -2.5 }} initial={{ scaleX: reduce ? 1 : 0 }} animate={{ scaleX: 1 }} transition={delay(0.6)} />
+                    <motion.span aria-hidden="true" style={{ position: 'absolute', left: -3, right: -3, top: '54%', height: 1.5, background: '#ff3b30', transformOrigin: 'left' }} initial={{ scaleX: reduce ? 1 : 0 }} animate={{ scaleX: 1 }} transition={delay(0.6)} />
                   </span>
                   <motion.span className="stamp" initial={reduce ? false : { opacity: 0, scale: 1.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', bounce: 0.3, duration: 0.4, delay: reduce ? 0 : 1 }}>Cancelled</motion.span>
                 </div>
@@ -47,7 +47,7 @@ function HeroPreview() {
           )),
         ])}
       </div>
-      <motion.div className="callout blue" initial={reduce ? false : { opacity: 0, y: -8, scale: 0.97, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} transition={delay(1.5)} style={{ alignItems: 'center' }}>
+      <motion.div className="callout blue" initial={reduce ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={delay(1.5)} style={{ alignItems: 'center' }}>
         <Icon name="bell" />
         <span className="footnote"><strong>WIA2006 OCC 1</strong> · Wednesday 10:00 is cancelled. Only students in this OCC were told.</span>
       </motion.div>

@@ -106,16 +106,16 @@ export function Sheet({ title, onClose, children, footer }) {
   )
 }
 
-/** Completion feedback: a short HUD that materialises (blur + scale), then leaves the way it came. */
+/** Completion feedback: a short HUD that slides up, then leaves the way it came. */
 export function Toast() {
   const { toast } = useStore()
   const reduce = useReducedMotion()
-  const from = reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.94, filter: 'blur(6px)' }
+  const from = reduce ? { opacity: 0 } : { opacity: 0, y: 8 }
   return (
     <div className="toast-wrap" aria-live="polite">
       <AnimatePresence>
         {toast ? (
-          <motion.div key={toast.id} className="toast" role="status" initial={from} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={from} transition={SPRING}>
+          <motion.div key={toast.id} className="toast" role="status" initial={from} animate={{ opacity: 1, y: 0 }} exit={from} transition={SPRING}>
             <Icon name="checkCircle" size={18} />
             {toast.message}
           </motion.div>

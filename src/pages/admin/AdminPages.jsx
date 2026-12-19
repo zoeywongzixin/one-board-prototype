@@ -104,7 +104,7 @@ export function AdminCourses() {
           <section className="card" key={c.Course_Code}>
             <div className="card-head">
               <div className="row" style={{ alignItems: 'center', gap: 10 }}>
-                <span style={{ width: 10, height: 10, borderRadius: '50%', background: courseColor(c.Course_Code) }} aria-hidden="true" />
+                <span style={{ width: 10, height: 10, borderRadius: 2, background: courseColor(c.Course_Code) }} aria-hidden="true" />
                 <div>
                   <h2>{c.Course_Name}</h2>
                   <span className="footnote subtle">{c.Course_Code} · {c.Credit_Hours} credit hours</span>
