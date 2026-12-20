@@ -5,7 +5,7 @@
 //
 // Dates are built relative to "today", so the demo always looks current.
 
-import { addDays, startOfWeek, toISODate } from '../lib/dates.js'
+import { addDays, teachingWeekStart, toISODate } from '../lib/dates.js'
 import { affectedStudents, nextSessionDate, sessionDateInWeek } from '../lib/schedule.js'
 
 export const DEMO_PASSWORD = 'demo123'
@@ -67,7 +67,7 @@ export function buildSeed(today) {
   const occ = (id) => occs.find((o) => o.OCC_ID === id)
   const next = (id) => nextSessionDate(occ(id), today)
   // Changes in the current week, so the demo timetable always shows some.
-  const thisWeek = (id) => sessionDateInWeek(occ(id), startOfWeek(today))
+  const thisWeek = (id) => sessionDateInWeek(occ(id), teachingWeekStart(today))
 
   const announcements = [
     { Announcement_ID: 1, Author_ID: 2, OCC_ID: 1, Title: 'Class moves online because of the haze', Content: 'Due to the haze (API above 150 this morning), our next class will be held online on Microsoft Teams. Same time. The link is in the Teams channel. Please join 5 minutes early.', Category: 'Course', Source: 'SPeCTRUM', Created_At: at(-1, 21, 5), Updated_At: null },

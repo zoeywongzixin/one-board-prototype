@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { buildSeed, DEMO_PASSWORD } from '../data/seed.js'
-import { demoToday } from '../lib/dates.js'
+import { realToday } from '../lib/dates.js'
 import * as A from './actions.js'
 import { applyOps, loadAll, resetAll, subscribe, useSupabase } from '../lib/db.js'
 
@@ -23,7 +23,7 @@ function readLocal() {
   } catch {
     /* storage unavailable or corrupted */
   }
-  return buildSeed(demoToday())
+  return buildSeed(realToday())
 }
 function readSession() {
   try {
@@ -67,7 +67,7 @@ export function StoreProvider({ children }) {
       try {
         let data = await loadAll()
         if (!data.users.length) {
-          await resetAll(buildSeed(demoToday()))
+          await resetAll(buildSeed(realToday()))
           data = await loadAll()
         }
         if (cancelled) return
@@ -145,7 +145,7 @@ export function StoreProvider({ children }) {
   const logout = useCallback(() => setCurrentUserId(null), [])
 
   const resetDemo = useCallback(async () => {
-    const seed = buildSeed(demoToday())
+    const seed = buildSeed(realToday())
     setState(seed)
     if (backend === 'supabase') {
       try {
@@ -166,7 +166,7 @@ export function StoreProvider({ children }) {
       ready,
       backend,
       currentUser,
-      today: demoToday(),
+      today: realToday(),
       toast,
       showToast,
       login,

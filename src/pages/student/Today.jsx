@@ -3,7 +3,7 @@ import Layout from '../../components/Layout.jsx'
 import { WeekView } from '../../components/shared.jsx'
 import { Icon } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
-import { addDays, daysUntil, toISODate } from '../../lib/dates.js'
+import { addDays, daysUntil, fmtDay, toISODate } from '../../lib/dates.js'
 import { daySessions, occIdsForUser } from '../../lib/schedule.js'
 
 /**
@@ -15,7 +15,14 @@ export default function StudentHome() {
   const todayISO = toISODate(today)
   const soon = [...daySessions(state, currentUser, todayISO), ...daySessions(state, currentUser, toISODate(addDays(today, 1)))]
   const change = soon.find((s) => s.status !== 'normal')
-  const next = daySessions(state, currentUser, todayISO).find((s) => s.status !== 'cancelled')
+  // Next class: the first one still to come in the next 7 days (skips weekends and cancelled classes).
+  const nowHM = new Date().toTimeString().slice(0, 5)
+  let next = null
+  for (let i = 0; i < 8 && !next; i++) {
+    const iso = toISODate(addDays(today, i))
+    next = daySessions(state, currentUser, iso).find((s) => s.status !== 'cancelled' && (i > 0 || s.start >= nowHM)) || null
+  }
+  const dayWord = (iso) => (iso === todayISO ? 'today' : iso === toISODate(addDays(today, 1)) ? 'tomorrow' : fmtDay(iso).split(' ')[0])
 
   const myOccs = occIdsForUser(state, currentUser)
   const due = (d) => d.Extended_Due_Date || d.Original_Due_Date
@@ -37,7 +44,7 @@ export default function StudentHome() {
         ) : null}
         <div className="glance-item">
           <Icon name="today" />
-          <span>{next ? <>Next class <strong>{next.occ.Course_Code}</strong> at {next.start}, {next.venue}</> : 'No more classes today'}</span>
+          <span>{next ? <>Next class <strong>{next.occ.Course_Code}</strong> {dayWord(next.date)} at {next.start}, {next.venue}</> : 'No classes in the next 7 days'}</span>
         </div>
         {nextDeadline ? (
           <Link to="/student/deadlines" className="glance-item">

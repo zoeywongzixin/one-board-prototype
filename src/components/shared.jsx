@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store/StoreContext.jsx'
-import { addDays, daysUntil, fmtDateTime, fmtDay, parseDate, startOfWeek, timeAgo, toISODate, WEEKDAYS } from '../lib/dates.js'
+import { addDays, daysUntil, fmtDateTime, fmtDay, parseDate, startOfWeek, teachingWeekStart, timeAgo, toISODate, WEEKDAYS } from '../lib/dates.js'
 import { CLASS_HOURS, describeChange, weekSessions } from '../lib/schedule.js'
 import { AnimatePresence, ChangeBadge, courseColor, EmptyState, Highlight, Icon, ModeBadge, Segmented, Sheet, useLookup } from './ui.jsx'
 
@@ -128,7 +128,7 @@ export function WeekView({ user, title = 'This week' }) {
   const [offset, setOffset] = useState(0)
   const [open, setOpen] = useState(null)
   const [layout, setLayout] = useState(() => (window.innerWidth < 820 ? 'list' : 'grid'))
-  const weekStart = addDays(startOfWeek(today), offset * 7)
+  const weekStart = addDays(teachingWeekStart(today), offset * 7)
   const sessions = weekSessions(state, user, weekStart)
   const todayISO = toISODate(today)
   const changed = sessions.filter((s) => s.status !== 'normal')
@@ -144,7 +144,7 @@ export function WeekView({ user, title = 'This week' }) {
     <section>
       <div className="section-head">
         <div>
-          <h2 className="section-title">{offset === 0 ? title : offset === 1 ? 'Next week' : offset === -1 ? 'Last week' : 'Week of'}</h2>
+          <h2 className="section-title">{offset === 0 ? (today.getDay() % 6 === 0 ? 'Coming week' : title) : offset === 1 ? 'Next week' : offset === -1 ? 'Last week' : 'Week of'}</h2>
           <p className="footnote muted">
             {fmtDay(toISODate(weekStart))} – {fmtDay(toISODate(addDays(weekStart, 4)))} · {sessions.length} classes
             {changed.length ? <span className="red"> · {changed.length} changed</span> : null}

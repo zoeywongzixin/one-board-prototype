@@ -31,16 +31,20 @@ export function startOfWeek(d) {
   return addDays(r, diff)
 }
 
-/**
- * The prototype's "today". On a weekend there are no classes to show,
- * so the demo moves forward to the coming Monday.
- */
-export function demoToday() {
+/** Today's date (from the device clock), at midnight. */
+export function realToday() {
   const now = new Date()
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  if (d.getDay() === 6) return addDays(d, 2)
-  if (d.getDay() === 0) return addDays(d, 1)
-  return d
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate())
+}
+
+/**
+ * Monday of the teaching week to show. On a weekend there are no classes,
+ * so the timetable shows the coming week instead of the one just ended.
+ */
+export function teachingWeekStart(d) {
+  if (d.getDay() === 6) return startOfWeek(addDays(d, 2))
+  if (d.getDay() === 0) return startOfWeek(addDays(d, 1))
+  return startOfWeek(d)
 }
 
 export function weekdayIndex(dayName) {
