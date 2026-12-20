@@ -78,7 +78,6 @@ export function StoreProvider({ children }) {
         console.error(err)
         if (!cancelled) {
           setBackend('local')
-          setToast({ message: 'Could not reach the database, so this is demo mode (this browser only).', id: Date.now() })
         }
       } finally {
         if (!cancelled) setReady(true)
