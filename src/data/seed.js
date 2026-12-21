@@ -96,7 +96,7 @@ export function buildSeed(today) {
   const deadlines = [
     { Deadline_ID: 1, Announcement_ID: 4, OCC_ID: 6, Task_Title: 'Project report draft', Original_Due_Date: day(10) + 'T23:59', Extended_Due_Date: null },
     { Deadline_ID: 2, Announcement_ID: 7, OCC_ID: 1, Task_Title: 'Weekly Progress 9: testing plan', Original_Due_Date: day(2) + 'T23:59', Extended_Due_Date: day(4) + 'T23:59' },
-    { Deadline_ID: 3, Announcement_ID: 8, OCC_ID: 7, Task_Title: 'Quiz 2', Original_Due_Date: day(3) + 'T08:00', Extended_Due_Date: null },
+    { Deadline_ID: 3, Announcement_ID: 8, OCC_ID: 7, Task_Title: 'Quiz 2', Original_Due_Date: day(1) + 'T08:00', Extended_Due_Date: null },
     { Deadline_ID: 4, Announcement_ID: 5, OCC_ID: 5, Task_Title: 'Assignment 2: greedy algorithms', Original_Due_Date: day(13) + 'T23:59', Extended_Due_Date: null },
   ]
 

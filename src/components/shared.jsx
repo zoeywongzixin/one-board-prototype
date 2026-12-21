@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { useStore } from '../store/StoreContext.jsx'
 import { addDays, daysUntil, fmtDateTime, fmtDay, parseDate, startOfWeek, teachingWeekStart, timeAgo, toISODate, WEEKDAYS } from '../lib/dates.js'
 import { CLASS_HOURS, describeChange, weekSessions } from '../lib/schedule.js'
@@ -196,7 +196,12 @@ export function WeekView({ user, title = 'This week' }) {
         </div>
       ) : (
         <div className="card">
-          {sessions.length ? sessions.map((s) => <SessionRow key={s.key} s={s} onOpen={setOpen} showDate />) : <EmptyState>No classes this week.</EmptyState>}
+          {sessions.length ? sessions.map((s, i) => (
+            <Fragment key={s.key}>
+              {i === 0 || sessions[i - 1].date !== s.date ? <div className={`day-head ${s.date === todayISO ? 'today' : ''}`}>{s.date === todayISO ? 'Today · ' : ''}{fmtDay(s.date)}</div> : null}
+              <SessionRow s={s} onOpen={setOpen} />
+            </Fragment>
+          )) : <EmptyState>No classes this week.</EmptyState>}
         </div>
       )}
 
@@ -241,8 +246,8 @@ export function AnnouncementItem({ a, query, actions }) {
     <article className="ann">
       <div className="ann-meta">
         {a.Category === 'Faculty' ? <span className="badge dark">Faculty</span> : <span className="badge" style={{ background: `color-mix(in srgb, ${courseColor(occ?.Course_Code)} 13%, white)`, color: 'var(--label)' }}>{occLabel(a.OCC_ID)}</span>}
-        <span>{occName(a.OCC_ID)}</span>
-        <span aria-hidden="true">·</span>
+        <span className="occ-name">{occName(a.OCC_ID)}</span>
+        <span aria-hidden="true" className="occ-name">·</span>
         <span title={fmtDateTime(a.Created_At)}>{timeAgo(a.Created_At)}</span>
         {a.Source === 'SPeCTRUM' ? <span className="badge indigo">via SPeCTRUM</span> : null}
         {a.Updated_At ? <span className="badge">Edited</span> : null}
@@ -281,6 +286,7 @@ export function Archive({ user }) {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [type, setType] = useState('all')
+  const [moreOpen, setMoreOpen] = useState(false)
 
   const visibleOccIds = useMemo(() => {
     if (user.Role === 'Student') return state.enrolments.filter((e) => e.Student_ID === user.User_ID).map((e) => e.OCC_ID)
@@ -326,8 +332,11 @@ export function Archive({ user }) {
           <label htmlFor="q" className="sr-only">Search announcements</label>
           <input id="q" className="input" type="search" placeholder="Search announcements, e.g. mid-term venue" value={q} onChange={(e) => setQ(e.target.value)} style={{ minHeight: 44, fontSize: 16 }} />
         </div>
-        <Segmented label="Type" value={type} onChange={setType} options={[{ value: 'all', label: 'All' }, { value: 'change', label: 'Class changes' }, { value: 'deadline', label: 'Deadlines' }]} />
-        <div className="row">
+        <div className="filter-line">
+          <Segmented label="Type" value={type} onChange={setType} options={[{ value: 'all', label: 'All' }, { value: 'change', label: 'Class changes' }, { value: 'deadline', label: 'Deadlines' }]} />
+          <button type="button" className="btn plain small filters-toggle" aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)}>{moreOpen ? 'Fewer filters' : 'More filters'}</button>
+        </div>
+        <div className={`row more-filters ${moreOpen ? 'open' : ''}`}>
           <div className="field">
             <label htmlFor="f-course">Course</label>
             <select id="f-course" className="input" value={occFilter} onChange={(e) => setOccFilter(e.target.value)}>

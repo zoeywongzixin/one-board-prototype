@@ -47,7 +47,7 @@ export default function StudentHome() {
           <span>{next ? <>Next class <strong>{next.occ.Course_Code}</strong> {dayWord(next.date)} at {next.start}, {next.venue}</> : 'No classes in the next 7 days'}</span>
         </div>
         {nextDeadline ? (
-          <Link to="/student/deadlines" className="glance-item">
+          <Link to="/student/deadlines" className={`glance-item ${left <= 1 ? 'red' : ''}`}>
             <Icon name="deadline" />
             <span><strong>{nextDeadline.Task_Title}</strong> due {left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}</span>
           </Link>

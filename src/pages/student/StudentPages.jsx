@@ -38,16 +38,36 @@ export function StudentAnnouncements() {
 
 /** FDD 6.2 Targeted alerts received by this student */
 export function StudentNotifications() {
-  const { state, currentUser, markRead, markAllRead } = useStore()
+  const { state, currentUser, markRead, markAllRead, today } = useStore()
   const { occLabel } = useLookup()
   const mine = state.notifications.filter((n) => n.User_ID === currentUser.User_ID).sort((a, b) => b.Sent_At.localeCompare(a.Sent_At))
   const unread = mine.filter((n) => !n.Is_Read).length
+  // Reminder one day before: deadlines in my OCCs due today or tomorrow (from user testing feedback).
+  const myOccs = occIdsForUser(state, currentUser)
+  const dueOf = (d) => d.Extended_Due_Date || d.Original_Due_Date
+  const reminders = state.deadlines
+    .filter((d) => myOccs.includes(d.OCC_ID) && daysUntil(dueOf(d), today) >= 0 && daysUntil(dueOf(d), today) <= 1)
+    .sort((a, b) => dueOf(a).localeCompare(dueOf(b)))
 
   return (
     <Layout title="Alerts" actions={unread ? <button className="btn secondary" onClick={markAllRead}>Mark all as read</button> : null}>
       <p className="muted" style={{ maxWidth: 640 }}>
         You get an alert only when a class or deadline in <strong>your own OCC</strong> changes. General notices stay in Announcements, so alerts stay short.
       </p>
+      {reminders.length ? (
+        <Card title="Due soon">
+          {reminders.map((d) => (
+            <div key={d.Deadline_ID} className="notif unread reminder">
+              <span className="pip" aria-hidden="true" />
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                <span className="msg">{d.Task_Title} is due {daysUntil(dueOf(d), today) === 0 ? 'today' : 'tomorrow'}</span>
+                <span className="footnote subtle">{occLabel(d.OCC_ID)} · {fmtDateTime(dueOf(d))}</span>
+              </div>
+              <Link className="btn secondary small" to="/student/deadlines">Deadlines</Link>
+            </div>
+          ))}
+        </Card>
+      ) : null}
       <Card title={unread ? `${unread} unread` : 'All caught up'}>
         {mine.length ? (
           mine.map((n) => {

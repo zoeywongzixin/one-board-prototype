@@ -8,7 +8,7 @@ export const NAV = {
   Student: [
     { to: '/student', label: 'Timetable', icon: 'timetable', end: true },
     { to: '/student/deadlines', label: 'Deadlines', icon: 'deadline' },
-    { to: '/student/announcements', label: 'Announcements', short: 'Notices', icon: 'archive' },
+    { to: '/student/announcements', label: 'Announcements', icon: 'megaphone' },
     { to: '/student/notifications', label: 'Alerts', icon: 'bell', badge: 'unread' },
   ],
   Lecturer: [
@@ -74,7 +74,7 @@ export default function Layout({ title, subtitle, actions, children }) {
       <div className="main">
         <div className="demo-note">
           <span className={`dot ${backend === 'supabase' ? '' : 'local'}`} aria-hidden="true" />
-          <span>{backend === 'supabase' ? 'Live · changes sync to every device' : 'Demo mode · data is saved in this browser'}</span>
+          <span>{backend === 'supabase' ? 'Live' : 'Demo mode'}<span className="hide-mobile">{backend === 'supabase' ? ' · changes sync to every device' : ' · data is saved in this browser'}</span></span>
           <span aria-hidden="true">·</span>
           <button onClick={doLogout}>Switch user</button>
           <span aria-hidden="true">·</span>
