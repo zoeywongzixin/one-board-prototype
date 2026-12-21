@@ -5,7 +5,7 @@ import { AnnouncementItem, Archive, DeadlineRow, WeekView } from '../../componen
 import { AnimatePresence, Card, EmptyState, Icon, Sheet } from '../../components/ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
 import { addDays, toISODate } from '../../lib/dates.js'
-import { affectedStudents } from '../../lib/schedule.js'
+import { affectedStudents, VENUES } from '../../lib/schedule.js'
 
 /** Lecturer home: the teaching timetable. Lecturers keep posting in SPeCTRUM. */
 export function LecturerHome() {
@@ -124,7 +124,7 @@ function EditAnnouncement({ a, onClose, onSave }) {
         {change?.Change_Type === 'Room' ? (
           <div className="field">
             <label htmlFor="e-venue">New room</label>
-            <input id="e-venue" className="input" value={venue} onChange={(e) => setVenue(e.target.value)} />
+            <select id="e-venue" className="input" value={venue} onChange={(e) => setVenue(e.target.value)}>{VENUES.includes(venue) ? null : <option value={venue}>{venue}</option>}{VENUES.map((v) => <option key={v}>{v}</option>)}</select>
             <span className="hint">Students’ timetables are corrected when you save.</span>
           </div>
         ) : null}
