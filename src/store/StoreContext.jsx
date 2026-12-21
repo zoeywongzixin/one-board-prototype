@@ -177,7 +177,7 @@ export function StoreProvider({ children }) {
       postFacultyNotice: (data) => run(A.postFacultyNotice, uid, data),
       editAnnouncement: (id, data) => run(A.editAnnouncement, id, data),
       deleteAnnouncement: (id) => run(A.deleteAnnouncement, id),
-      extendDeadline: (id, due, note) => run(A.extendDeadline, uid, id, due, note),
+      extendDeadline: (id, due, note, opts) => run(A.extendDeadline, uid, id, due, note, opts),
       markRead: (id) => run(A.markRead, id),
       markAllRead: () => run(A.markAllRead, uid),
       saveUser: async (user) => (await run(A.saveUser, user, DEMO_PASSWORD))?.error || null,

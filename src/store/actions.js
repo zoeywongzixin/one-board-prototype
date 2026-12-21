@@ -115,12 +115,12 @@ export function deleteAnnouncement(s, annId) {
 }
 
 /** 5.1 Extend a deadline: posts a short notice and alerts the OCC (5.2, 6.2). */
-export function extendDeadline(s, authorId, deadlineId, newDue, note) {
+export function extendDeadline(s, authorId, deadlineId, newDue, note, opts = {}) {
   const dl = s.deadlines.find((d) => d.Deadline_ID === deadlineId)
   if (!dl) return { state: s, ops: [] }
   const t = now()
   const annId = nextId(s.announcements, 'Announcement_ID')
-  const ann = { Announcement_ID: annId, Author_ID: authorId, OCC_ID: dl.OCC_ID, Title: `Deadline extended: ${dl.Task_Title}`, Content: note || `The deadline for “${dl.Task_Title}” has been extended.`, Category: 'Course', Source: 'One Board', Created_At: t, Updated_At: null }
+  const ann = { Announcement_ID: annId, Author_ID: authorId, OCC_ID: dl.OCC_ID, Title: opts.title || `Deadline extended: ${dl.Task_Title}`, Content: note || `The deadline for “${dl.Task_Title}” has been extended.`, Category: 'Course', Source: opts.source || 'One Board', Created_At: t, Updated_At: null }
   let nId = nextId(s.notifications, 'Notification_ID')
   const nt = affectedStudents(s, dl.OCC_ID).map((sid) => ({ Notification_ID: nId++, User_ID: sid, Announcement_ID: annId, Message: `${occLabel(s, dl.OCC_ID)}: “${dl.Task_Title}” deadline extended`, Is_Read: false, Sent_At: t }))
   return {

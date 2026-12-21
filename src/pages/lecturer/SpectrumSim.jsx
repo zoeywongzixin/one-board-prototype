@@ -13,7 +13,7 @@ import './spectrum.css'
  * One Board receives the class change as structured data (date + type of change).
  */
 export default function SpectrumSim() {
-  const { state, currentUser, today, postAnnouncement } = useStore()
+  const { state, currentUser, today, postAnnouncement, extendDeadline } = useStore()
   const myOccs = state.occs.filter((o) => o.Lecturer_ID === currentUser.User_ID)
   const courses = [...new Set(myOccs.map((o) => o.Course_Code))]
   const [courseCode, setCourseCode] = useState(courses[0])
@@ -29,6 +29,8 @@ export default function SpectrumSim() {
   const [venue, setVenue] = useState('')
   const [time, setTime] = useState('16:00')
   const [withDeadline, setWithDeadline] = useState(false)
+  const [dlMode, setDlMode] = useState('new') // 'new' or 'extend' (from user testing: lecturers extended by posting a new deadline)
+  const [extendId, setExtendId] = useState('')
   const [task, setTask] = useState('')
   const [due, setDue] = useState(toISODate(addDays(today, 7)))
   const [dueTime, setDueTime] = useState('23:59')
@@ -44,6 +46,10 @@ export default function SpectrumSim() {
   }, [occ, today])
   const chosenDate = date && dates.includes(date) ? date : dates[0]
   const students = occ ? affectedStudents(state, occ.OCC_ID).length : 0
+  const dueOf = (d) => d.Extended_Due_Date || d.Original_Due_Date
+  const openDeadlines = occ ? state.deadlines.filter((d) => d.OCC_ID === occ.OCC_ID && dueOf(d).slice(0, 10) >= toISODate(today)).sort((a, b) => dueOf(a).localeCompare(dueOf(b))) : []
+  const extending = withDeadline && dlMode === 'extend' && openDeadlines.length > 0
+  const extendTarget = openDeadlines.find((d) => d.Deadline_ID === Number(extendId)) || openDeadlines[0]
 
   const switchCourse = (code) => {
     setCourseCode(code)
@@ -58,7 +64,7 @@ export default function SpectrumSim() {
     if (!subject.trim()) err.subject = 'Required'
     if (!message.trim()) err.message = 'Required'
     if (send && changeType === 'Room' && !venue.trim()) err.venue = 'Required'
-    if (send && withDeadline && !task.trim()) err.task = 'Required'
+    if (send && withDeadline && !extending && !task.trim()) err.task = 'Required'
     setErrors(err)
     if (Object.keys(err).length) return
 
@@ -67,11 +73,18 @@ export default function SpectrumSim() {
       const change = changeType
         ? { Change_Type: changeType, Affected_Date: chosenDate, New_Time: changeType === 'Reschedule' ? time : null, New_Venue: changeType === 'Room' ? venue.trim() : changeType === 'Online' ? ONLINE_VENUE : null }
         : null
-      const deadline = withDeadline ? { Task_Title: task.trim(), Due_Date: `${due}T${dueTime}` } : null
+      const deadline = withDeadline && !extending ? { Task_Title: task.trim(), Due_Date: `${due}T${dueTime}` } : null
       setBusy(true)
-      await postAnnouncement({ occIds: [occ.OCC_ID], title: subject.trim(), content: message.trim(), change, deadline, source: 'SPeCTRUM' })
+      if (extending) {
+        // One post: the existing deadline moves, students see one deadline, not two
+        if (change) await postAnnouncement({ occIds: [occ.OCC_ID], title: subject.trim(), content: message.trim(), change, deadline: null, source: 'SPeCTRUM' })
+        else await extendDeadline(extendTarget.Deadline_ID, `${due}T${dueTime}`, message.trim(), { title: subject.trim(), source: 'SPeCTRUM' })
+        if (change) await extendDeadline(extendTarget.Deadline_ID, `${due}T${dueTime}`, message.trim(), { source: 'SPeCTRUM' })
+      } else {
+        await postAnnouncement({ occIds: [occ.OCC_ID], title: subject.trim(), content: message.trim(), change, deadline, source: 'SPeCTRUM' })
+      }
       setBusy(false)
-      sent = { occ: `${occ.Course_Code} ${occ.OCC_Number}`, change: change ? `${describeChange(change, occ)} on ${fmtDay(chosenDate)}` : null, deadline: deadline ? task.trim() : null, alerted: change || deadline ? students : 0, feed: students }
+      sent = { occ: `${occ.Course_Code} ${occ.OCC_Number}`, change: change ? `${describeChange(change, occ)} on ${fmtDay(chosenDate)}` : null, deadline: deadline ? task.trim() : null, extended: extending ? `${extendTarget.Task_Title}, now due ${fmtDay(due)} ${dueTime}` : null, alerted: change || deadline || extending ? students : 0, feed: students }
     }
     setDone({ subject: subject.trim(), sent })
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -80,6 +93,8 @@ export default function SpectrumSim() {
     setChangeType('')
     setVenue('')
     setWithDeadline(false)
+    setDlMode('new')
+    setExtendId('')
     setTask('')
   }
 
@@ -128,6 +143,7 @@ export default function SpectrumSim() {
                   <li>Appears in the class feed of {done.sent.feed} students</li>
                   {done.sent.change ? <li>Timetable updated: {done.sent.change}</li> : null}
                   {done.sent.deadline ? <li>Deadline added to calendars: {done.sent.deadline}</li> : null}
+                  {done.sent.extended ? <li>Deadline moved in calendars: {done.sent.extended}</li> : null}
                   <li>{done.sent.alerted ? `${done.sent.alerted} students alerted (only this OCC)` : 'No alert sent (notice only)'}</li>
                 </ul>
                 <Link to="/lecturer" className="sp-btn secondary">See it in One Board</Link>
@@ -222,7 +238,32 @@ export default function SpectrumSim() {
                     This post sets a deadline
                   </label>
                 </div>
-                {withDeadline ? (
+                {withDeadline && openDeadlines.length ? (
+                  <div className="sp-row">
+                    <span>Deadline</span>
+                    <div className="sp-radios">
+                      <label><input type="radio" name="sp-dl" checked={dlMode === 'new'} onChange={() => setDlMode('new')} /> New deadline</label>
+                      <label><input type="radio" name="sp-dl" checked={dlMode === 'extend'} onChange={() => { setDlMode('extend'); const d = openDeadlines[0]; setDue(dueOf(d).slice(0, 10)) }} /> Extend an existing deadline</label>
+                    </div>
+                  </div>
+                ) : null}
+                {extending ? (
+                  <>
+                    <div className="sp-row">
+                      <label htmlFor="sp-ext">Which one</label>
+                      <select id="sp-ext" value={extendTarget.Deadline_ID} onChange={(e) => { setExtendId(e.target.value); const d = openDeadlines.find((x) => x.Deadline_ID === Number(e.target.value)); if (d) setDue(dueOf(d).slice(0, 10)) }}>
+                        {openDeadlines.map((d) => <option key={d.Deadline_ID} value={d.Deadline_ID}>{d.Task_Title} (now {fmtDay(dueOf(d).slice(0, 10))})</option>)}
+                      </select>
+                    </div>
+                    <div className="sp-row">
+                      <label htmlFor="sp-due">New due date</label>
+                      <div className="sp-inline">
+                        <input id="sp-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+                        <input aria-label="Due time" type="time" value={dueTime} onChange={(e) => setDueTime(e.target.value)} />
+                      </div>
+                    </div>
+                  </>
+                ) : withDeadline ? (
                   <>
                     <div className="sp-row">
                       <label htmlFor="sp-task">Task <span className="req">*</span></label>

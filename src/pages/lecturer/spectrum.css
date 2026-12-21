@@ -70,3 +70,6 @@
   .sp-links { display: none; }
   .sp-page { padding: 14px; }
 }
+.sp-radios { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.sp-radios label { display: flex; align-items: center; gap: 8px; }
+.sp-radios input { width: 16px !important; height: 16px; margin: 0; padding: 0; box-shadow: none !important; flex: none; }
