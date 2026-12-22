@@ -9,8 +9,12 @@ import { createClient } from '@supabase/supabase-js'
 const URL = import.meta.env.VITE_SUPABASE_URL ?? 'https://ohjgalexqnxhgcbcfupj.supabase.co'
 const KEY = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_iV-8jZdH9VZOn8thmVpQhw_nx4GbdEO'
 
-/** Supabase is used unless VITE_BACKEND=local or the page is opened with ?demo. */
-export const useSupabase = Boolean(URL && KEY) && import.meta.env.VITE_BACKEND !== 'local' && !new URLSearchParams(window.location.search).has('demo')
+/**
+ * The prototype runs in demo mode by default: all data is kept in this browser (localStorage).
+ * The project brief does not require a database. The optional Supabase backend is used only
+ * when built with VITE_BACKEND=supabase or opened with ?live.
+ */
+export const useSupabase = Boolean(URL && KEY) && (import.meta.env.VITE_BACKEND === 'supabase' || new URLSearchParams(window.location.search).has('live'))
 
 export const supabase = useSupabase ? createClient(URL, KEY, { auth: { persistSession: false } }) : null
 
